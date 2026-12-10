@@ -4,6 +4,11 @@
 
 We rebuild the opinion model of Hegselmann and Krause (2002) and check if we get the same results. System Analysis course project, UCU.
 
+> [!IMPORTANT]
+> Live demo: <kbd><a href="https://mohinska.github.io/sa-opinion-dynamics/">mohinska.github.io/sa-opinion-dynamics</a></kbd>. Watch people change their views step by step, change the settings, download a GIF for slides.
+
+[![The 3D demo: people on an opinion line, the person in the ring listens to everyone within ε](docs/img/site.png)](https://mohinska.github.io/sa-opinion-dynamics/)
+
 ## Team
 
 | <img src="https://github.com/mohinska.png?size=80" width="48" alt="mohinska"/> | <img src="https://github.com/partum55.png?size=80" width="48" alt="partum55"/> | <img src="https://github.com/alinabodnarpn.png?size=80" width="48" alt="alinabodnarpn"/> |
@@ -55,6 +60,7 @@ Setup: 625 people, random starting opinions, 50 runs for each $\varepsilon$.
 
 ```text
 opinion_dynamics.ipynb  # HK model, replication experiments, all figures
+web/                    # 3D demo site (GitHub Pages): hk.js model + hk.test.mjs, app.js scene
 docs/summary/           # paper summary, 2 pages (main.tex → main.pdf)
 paper/                  # original paper (PDF)
 docs/report/            # model report and replication conclusions (main.tex → main.pdf)
@@ -72,9 +78,11 @@ hwstyle.cls             # LaTeX class shared by summary and report
 uv venv && uv pip install -r requirements.txt
 uv run jupyter lab opinion_dynamics.ipynb   # run all cells top to bottom (~3 min), writes the figures
 uv run ruff format --check . && uv run ruff check .
+node web/hk.test.mjs                        # JS model matches the notebook
+python3 -m http.server -d web 8000          # demo site at http://localhost:8000
 cd docs/summary && xelatex main.tex         # same for docs/report and docs/slides
 ```
 
 ## Sources
 
-- Hegselmann, R., Krause, U. (2002). [Opinion Dynamics and Bounded Confidence: Models, Analysis and Simulation](https://www.jasss.org/5/3/2.html). *JASSS* 5(3), 2. Local copy: [paper/hegselmann-krause-2002.pdf](paper/hegselmann-krause-2002.pdf).
+Hegselmann, R., Krause, U. (2002). [Opinion Dynamics and Bounded Confidence: Models, Analysis and Simulation](https://www.jasss.org/5/3/2.html). *JASSS* 5(3), 2.
