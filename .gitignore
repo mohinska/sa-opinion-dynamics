@@ -31,3 +31,6 @@ output/
 
 # Claude local settings
 .claude/settings.local.json
+
+# Original paper (copyrighted, kept only locally)
+paper/

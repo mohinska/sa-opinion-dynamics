@@ -62,7 +62,6 @@ Setup: 625 people, random starting opinions, 50 runs for each $\varepsilon$.
 opinion_dynamics.ipynb  # HK model, replication experiments, all figures
 web/                    # 3D demo site (GitHub Pages): hk.js model + hk.test.mjs, app.js scene
 docs/summary/           # paper summary, 2 pages (main.tex → main.pdf)
-paper/                  # original paper (PDF)
 docs/report/            # model report and replication conclusions (main.tex → main.pdf)
 docs/report/figures/    # figures from the notebook + Mermaid diagram source
 docs/slides/            # 5-minute class presentation (main.tex → main.pdf, talk notes)

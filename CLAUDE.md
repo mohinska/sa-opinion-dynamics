@@ -2,7 +2,7 @@
 
 ## Chosen paper
 Hegselmann R., Krause U. (2002). *Opinion Dynamics and Bounded Confidence: Models, Analysis and Simulation.*
-JASSS 5(3):2 — https://www.jasss.org/5/3/2.html — local copy: `paper/hegselmann-krause-2002.pdf`.
+JASSS 5(3):2 — https://www.jasss.org/5/3/2.html — local copy in `paper/` (gitignored).
 
 ## How to work here
 - **Main rule: keep everything as simple as possible.** Cover every requirement below with the minimum code and text; nothing extra.
