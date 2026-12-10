@@ -4,11 +4,6 @@
 
 We rebuild the opinion model of Hegselmann and Krause (2002) and check if we get the same results. System Analysis course project, UCU.
 
-> [!IMPORTANT]
-> Live demo: <kbd><a href="https://mohinska.github.io/sa-opinion-dynamics/">mohinska.github.io/sa-opinion-dynamics</a></kbd>. Watch people change their views step by step, change the settings, download a GIF for slides.
-
-[![The 3D demo: people on an opinion line, the person in the ring listens to everyone within ε](docs/img/site.png)](https://mohinska.github.io/sa-opinion-dynamics/)
-
 ## Team
 
 | <img src="https://github.com/mohinska.png?size=80" width="48" alt="mohinska"/> | <img src="https://github.com/partum55.png?size=80" width="48" alt="partum55"/> | <img src="https://github.com/alinabodnarpn.png?size=80" width="48" alt="alinabodnarpn"/> |
@@ -49,6 +44,11 @@ Setup: 625 people, random starting opinions, 50 runs for each $\varepsilon$.
 > **Conclusion.** $\varepsilon$ alone decides the outcome. As $\varepsilon$ grows, the group goes from **many small groups** to **two groups** to **one shared opinion**. Simple averaging with close neighbours is enough to split people into camps.
 
 ## Replication plan
+
+> [!IMPORTANT]
+> Live demo: <kbd><a href="https://mohinska.github.io/sa-opinion-dynamics/">mohinska.github.io/sa-opinion-dynamics</a></kbd>. Watch people change their views step by step, change the settings, download a GIF for slides.
+
+[![The 3D demo: people on an opinion line, scene on the left, views over time on the right](docs/img/site.png)](https://mohinska.github.io/sa-opinion-dynamics/)
 
 - Write the model ourselves from the paper's text.
 - Replicate Fig. 2, single runs ($\varepsilon = 0.01,\ 0.15,\ 0.25$).

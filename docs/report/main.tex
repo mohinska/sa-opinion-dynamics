@@ -13,6 +13,9 @@
 
 We built the bounded confidence (BC) model of Hegselmann and Krause (2002) from the paper's text, without the authors' code, and repeated three of its experiments: the single runs of Fig.~2, the sweep over $\varepsilon$ of Fig.~3, and the one-sided trust of Fig.~11. All code and figures are in \texttt{opinion\_dynamics.ipynb}.
 
+\noindent Repository: \url{https://github.com/mohinska/sa-opinion-dynamics}\\
+Interactive demo: \url{https://mohinska.github.io/sa-opinion-dynamics/}
+
 \section{Model}
 
 There are $n$ agents. Agent $i$ holds an opinion $x_i(t) \in [0, 1]$. At every step it listens to the agents whose opinion is at most $\varepsilon_l$ to its left or $\varepsilon_r$ to its right, itself included, and moves to their mean:
