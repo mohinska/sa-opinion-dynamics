@@ -17,7 +17,7 @@ const PARTIES = [
 const PRESETS = {
   many: { eps: 0.05, ratio: 1 },
   camps: { eps: 0.15, ratio: 1 },
-  one: { eps: 0.25, ratio: 1 },
+  one: { eps: 0.32, ratio: 1 },
   drift: { eps: 0.25, ratio: 0.3 },
 };
 
