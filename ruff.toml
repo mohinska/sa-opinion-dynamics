@@ -1,2 +1,0 @@
-[lint]
-select = ["E", "F", "I", "B", "UP", "N", "SIM", "RET", "BLE", "PIE"]

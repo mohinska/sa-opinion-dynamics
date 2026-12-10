@@ -48,7 +48,13 @@ Setup: 625 people, random starting opinions, 50 runs for each $\varepsilon$.
 > [!IMPORTANT]
 > Live demo: <kbd><a href="https://mohinska.github.io/sa-opinion-dynamics/">mohinska.github.io/sa-opinion-dynamics</a></kbd>. Watch people change their views step by step, change the settings, download a GIF for slides.
 
-[![The 3D demo: people on an opinion line, scene on the left, views over time on the right](docs/img/site.png)](https://mohinska.github.io/sa-opinion-dynamics/)
+Runs from the demo, 200 people. Left: the crowd on the opinion line; right: each person's opinion step by step.
+
+| $\varepsilon = 0.05$: 8 groups | $\varepsilon = 0.15$: 2 groups |
+|:-:|:-:|
+| ![HK run with epsilon 0.05: 8 groups](docs/img/hk-eps0.05-n200-together.gif) | ![HK run with epsilon 0.15: 2 groups](docs/img/hk-eps0.15-n200-together.gif) |
+| $\varepsilon = 0.32$: **1 group** | $\varepsilon = 0.25$, left trust $\varepsilon_l = 0.3\,\varepsilon$: 2 groups, shifted right |
+| ![HK run with epsilon 0.32: one group](docs/img/hk-eps0.32-n200-together.gif) | ![HK run with epsilon 0.25 and less trust to the left: 2 groups](docs/img/hk-eps0.25-n200-together.gif) |
 
 - Write the model ourselves from the paper's text.
 - Replicate Fig. 2, single runs ($\varepsilon = 0.01,\ 0.15,\ 0.25$).
@@ -63,12 +69,9 @@ opinion_dynamics.ipynb  # HK model, replication experiments, all figures
 web/                    # 3D demo site (GitHub Pages): hk.js model + hk.test.mjs, app.js scene
 docs/summary/           # paper summary, 2 pages (main.tex → main.pdf)
 docs/report/            # model report and replication conclusions (main.tex → main.pdf)
-docs/report/figures/    # figures from the notebook + Mermaid diagram source
+docs/report/figures/    # figures from the notebook
 docs/slides/            # 5-minute class presentation (main.tex → main.pdf, talk notes)
-docs/code-style.md      # code and plot conventions for this repo
-docs/plan.md            # implementation plan, step by step
-docs/diagrams/          # diagram sources (HTML) → docs/img/ (PNG)
-hwstyle.cls             # LaTeX class shared by summary and report
+docs/img/               # pictures for this README
 ```
 
 ## Run
@@ -76,10 +79,8 @@ hwstyle.cls             # LaTeX class shared by summary and report
 ```bash
 uv venv && uv pip install -r requirements.txt
 uv run jupyter lab opinion_dynamics.ipynb   # run all cells top to bottom (~3 min), writes the figures
-uv run ruff format --check . && uv run ruff check .
 node web/hk.test.mjs                        # JS model matches the notebook
 python3 -m http.server -d web 8000          # demo site at http://localhost:8000
-cd docs/summary && xelatex main.tex         # same for docs/report and docs/slides
 ```
 
 ## Sources
