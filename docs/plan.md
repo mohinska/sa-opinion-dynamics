@@ -5,7 +5,7 @@ One step = one commit. After each step: short note, push, wait for OK.
 | # | Step | Output | Done when |
 |:-:|---|---|---|
 | 0 | Folder structure and this plan | folders, `docs/plan.md` | pushed |
-| 1 | Model | `hk_step`, `run_until_stable`, `count_clusters` in the notebook | self-check cell passes |
+| 1 | Model | `hk_step`, `run_until_stable`, `count_groups` in the notebook | self-check cell passes |
 | 2 | Fig. 2: three single runs | trajectory plot, 3 panels | number of final groups compared with the paper |
 | 3 | Fig. 3: sweep over $\varepsilon$ | heatmap of final opinions + groups vs $\varepsilon$ | phase borders compared with the paper |
 | 4 | Fig. 10–11: left/right trust *(optional)* | same plots for $\varepsilon_l \neq \varepsilon_r$ | shift to one side compared with the paper |
