@@ -61,6 +61,7 @@ report/                 # model report and replication conclusions (LaTeX → PD
 report/figures/         # figures exported from the notebook
 slides/                 # 5-minute class presentation
 docs/code-style.md      # code and plot conventions for this repo
+docs/plan.md            # implementation plan, step by step
 docs/diagrams/          # diagram sources (HTML) → docs/img/ (PNG)
 ```
 
