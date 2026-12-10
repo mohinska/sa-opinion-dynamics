@@ -1,0 +1,16 @@
+flowchart LR
+  S("<b>Start</b><br/>random opinions"):::start
+  N("<b>Listen</b><br/>to everyone within ε"):::step
+  M("<b>Move</b><br/>to their mean"):::step
+  Q{"<b>Anyone<br/>moved?</b>"}:::check
+  E("<b>Stop</b><br/>count groups"):::stop
+  S --> N
+  N -->|"all agents at once"| M
+  M --> Q
+  Q -->|"yes"| N
+  Q -->|"no"| E
+
+  classDef start fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#222
+  classDef step  fill:#bbdefb,stroke:#1565c0,stroke-width:2px,color:#222
+  classDef check fill:#ffe0b2,stroke:#ef6c00,stroke-width:2px,color:#222
+  classDef stop  fill:#e1bee7,stroke:#6a1b9a,stroke-width:2px,color:#222
