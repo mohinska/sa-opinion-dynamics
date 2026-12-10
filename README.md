@@ -1,6 +1,6 @@
 # Opinion Dynamics and Bounded Confidence: Paper Replication
 
-![УКУ | Системний аналіз](https://img.shields.io/badge/%D0%A3%D0%9A%D0%A3-%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%BD%D0%B8%D0%B9%20%D0%B0%D0%BD%D0%B0%D0%BB%D1%96%D0%B7-257de0)
+![УКУ | Системний аналіз](https://img.shields.io/badge/%D0%A3%D0%9A%D0%A3-%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%BD%D0%B8%D0%B9%20%D0%B0%D0%BD%D0%B0%D0%BB%D1%96%D0%B7-e07a2e)
 
 We rebuild the opinion model of Hegselmann and Krause (2002) and check if we get the same results. System Analysis course project, UCU.
 

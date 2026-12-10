@@ -8,8 +8,8 @@
   --soft: #5a6580;
   --rule: rgba(45, 49, 66, 0.12);
   --rule-solid: #bfc0c0;
-  --accent: #bf4520;
-  --accent-tint: rgba(191, 69, 32, 0.08);
+  --accent: #b4561a; /* dark shade of the project orange #e07a2e, readable as text */
+  --accent-tint: rgba(224, 122, 46, 0.12);
   --radius-tag: 2px;
   --radius-node: 6px;
   --radius-box: 8px;
