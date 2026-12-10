@@ -11,6 +11,7 @@ Rules for code and figures in this repo. Goal: the smallest amount of code that 
 - Vectorise with numpy when it stays readable; a plain loop over time steps is fine.
 - Names say what they hold: `confidence_left`, `n_agents`, `n_runs`, `max_steps`, not `el`, `n`, `k`.
 - Comments explain *why* (paper section, figure number, a choice we made), never what the next line does.
+- Formulas in notebook markdown, comments meant for the report, and figure labels are LaTeX: `$\varepsilon$`, `r"$x_i(t)$"` in matplotlib.
 - Each experiment section ends with a comparison: our number, the paper's number, agree or not, one sentence why.
 - Check before committing: `ruff format --check . && ruff check .` (config in `ruff.toml`).
 

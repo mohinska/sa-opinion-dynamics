@@ -7,6 +7,7 @@ JASSS 5(3):2 — https://www.jasss.org/5/3/2.html — local copy: `paper/hegselm
 ## How to work here
 - **Main rule: keep everything as simple as possible.** Cover every requirement below with the minimum code and text; nothing extra.
 - Code and figures follow [docs/code-style.md](docs/code-style.md). Use the `python-code-style` skill for code, `dataviz` before any plot, `latex-report` for summary and report, `diagram-design` only for diagrams that are really needed.
+- **Every formula in any explanation (README, summary, report, slides, notebook markdown, chat answers) is written in LaTeX**: `$...$` inline, `$$...$$` for display. Never plain-text or code-formatted math like `ε = 0.15`.
 - Figures must be easy to read: linear, unscaled axes by default. **Ask Maryna before using a log scale.**
 - Repo layout and run commands: [README.md](README.md). Everything in the repo is written in English.
 
