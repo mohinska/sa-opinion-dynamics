@@ -1,0 +1,70 @@
+\documentclass{../hwstyle}
+\newfontfamily\cyrillicfonttt{FiraMono}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,Scale=MatchLowercase]
+\setmainlanguage{english}
+\setotherlanguage{ukrainian}
+
+\title{Opinion Dynamics and Bounded Confidence}
+\subtitle{System Analysis}
+\author{Maryna Ohinska, Nazar Mykhailyshchuk, Alina Bodnar}
+
+\begin{document}
+\maketitle
+
+Summary of R.~Hegselmann, U.~Krause (2002), \textit{Opinion Dynamics and Bounded Confidence: Models, Analysis and Simulation}, JASSS 5(3), 2.
+
+\section{What the paper is about}
+
+People talk and adjust their opinions. When do they end up agreeing (\textbf{consensus}), in two camps (\textbf{polarisation}) or in many small groups (\textbf{fragmentation})? The paper answers with a family of simple models: it proves what it can and simulates the rest.
+
+\section{The model}
+
+Each of $n$ agents holds an opinion $x_i(t)$, a real number (here from 0 to 1). Time runs in steps. At every step each agent replaces its opinion by a weighted average of all opinions:
+\[
+  x_i(t+1) = \sum_{j=1}^{n} a_{ij}\, x_j(t), \qquad a_{ij} \ge 0, \quad \sum_{j} a_{ij} = 1,
+\]
+where $a_{ij}$ is how much agent $i$ trusts agent $j$. The paper compares four versions of this rule:
+\begin{itemize}
+  \item \textbf{classical model} (French, DeGroot, Lehrer): the weights $a_{ij}$ never change;
+  \item \textbf{Friedkin--Johnsen model}: agents also keep pulling towards their own starting opinion;
+  \item \textbf{time-variant model}: the weights change over time;
+  \item \textbf{bounded confidence (BC) model}: the weights depend on the opinions themselves. This is the new model and the focus of the paper.
+\end{itemize}
+
+In the BC model agent $i$ listens only to agents whose opinion is close to its own, and takes their plain average:
+\[
+  I_i(t) = \{\, j : -\varepsilon_l \le x_j(t) - x_i(t) \le \varepsilon_r \,\}, \qquad
+  x_i(t+1) = \frac{1}{|I_i(t)|} \sum_{j \in I_i(t)} x_j(t).
+\]
+$\varepsilon_l$ and $\varepsilon_r$ are how far the agent looks to the left and to the right; usually $\varepsilon_l = \varepsilon_r = \varepsilon$ (Fig.~\ref{fig:rule}). All agents update at the same time. Only the starting opinions are random.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.58\linewidth]{../docs/img/hk-update.png}
+  \caption{One step of the BC model: agent $i$ moves to the mean of the agents within $\varepsilon$ of its opinion; agents outside the window are ignored.}
+  \label{fig:rule}
+\end{figure}
+
+\section{Analytical results}
+
+\begin{itemize}
+  \item \textbf{Classical model:} the group reaches consensus if the trust links connect everyone strongly enough; otherwise it splits into groups that do not listen to each other.
+  \item \textbf{BC model:} in finite time the agents split into groups with one opinion each, and then nothing changes. Consensus happens if any two agents are linked by a chain of trust. Beyond this, many agents are hard to analyse, so the paper turns to simulation.
+\end{itemize}
+
+\section{Simulation results}
+
+Setup: 625 agents, opinions drawn uniformly from $[0, 1]$, all agents update at once, each run continues until nobody moves; 50 runs for every $\varepsilon = 0.01, 0.02, \dots, 0.40$.
+
+\begin{itemize}
+  \item \textbf{Single runs (Fig.~2 of the paper).} $\varepsilon = 0.01$ leaves 38 different opinions, $\varepsilon = 0.15$ gives two camps, $\varepsilon = 0.25$ gives consensus. Each run stops in under 15 steps.
+  \item \textbf{Sweep over $\varepsilon$ (Fig.~3).} As $\varepsilon$ grows the outcome goes from many groups to two groups to one group. The switch to consensus is sudden, near $\varepsilon \approx 0.25$; above $\varepsilon = 0.4$ it is always consensus.
+  \item \textbf{Why two camps appear.} Agents at the edges hear others only from one side, so they move inward first. This makes dense clumps near the edges, which then attract their neighbours and form two camps.
+  \item \textbf{More trust to one side (Fig.~11).} With $\varepsilon_l < \varepsilon_r$ every agent's average lies to its right, so the final opinion moves right. For $\varepsilon_l = 0.1\,\varepsilon_r$ a big group forms near the right edge.
+  \item The results do not depend on all agents updating at once: updating them one by one gives the same picture.
+\end{itemize}
+
+\section{Why it matters}
+
+The BC model shows that a group can split into camps even when everyone is open-minded and simply averages with similar people: no stubborn or extreme agents are needed. One number, the width of trust $\varepsilon$, decides between fragmentation, polarisation and consensus. The model became a standard starting point for later work on opinion dynamics.
+
+\end{document}

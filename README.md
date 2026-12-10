@@ -56,12 +56,13 @@ Setup: 625 people, random starting opinions, 50 runs for each $\varepsilon$.
 ```text
 opinion_dynamics.ipynb  # HK model, replication experiments, all figures
 paper/                  # original paper (PDF)
-summary/                # paper summary, ≤ 2 pages (LaTeX → PDF)
+summary/                # paper summary, 2 pages (main.tex → main.pdf)
 report/                 # model report and replication conclusions (LaTeX → PDF)
 report/figures/         # figures exported from the notebook
 slides/                 # 5-minute class presentation
 docs/code-style.md      # code and plot conventions for this repo
 docs/plan.md            # implementation plan, step by step
+hwstyle.cls             # LaTeX class shared by summary and report
 docs/diagrams/          # diagram sources (HTML) → docs/img/ (PNG)
 ```
 
