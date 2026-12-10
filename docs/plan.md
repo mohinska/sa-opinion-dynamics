@@ -9,9 +9,9 @@ One step = one commit. After each step: short note, push, wait for OK.
 | 2 | Fig. 2: three single runs | trajectory plot, 3 panels | number of final groups compared with the paper |
 | 3 | Fig. 3: sweep over $\varepsilon$ | heatmap of final opinions + groups vs $\varepsilon$ | phase borders compared with the paper |
 | 4 | Fig. 11: more trust to the right | same plots for $\varepsilon_l \neq \varepsilon_r$ | shift to one side compared with the paper |
-| 5 | Summary | `summary/summary.pdf`, ≤ 2 pages | fits in 2 pages |
-| 6 | Report | `report/report.pdf` | has replication conclusions |
-| 7 | Slides | `slides/`, 5 min | ≤ 6 slides |
+| 5 | Summary | `summary/main.pdf`, ≤ 2 pages | fits in 2 pages |
+| 6 | Report | `docs/report/main.pdf` | has replication conclusions |
+| 7 | Slides | `docs/slides/`, 5 min | ≤ 6 slides |
 
 ## Step details
 

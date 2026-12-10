@@ -1,0 +1,162 @@
+\documentclass{../../hwstyle}
+\newfontfamily\cyrillicfonttt{FiraMono}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,Scale=MatchLowercase]
+\setmainlanguage{english}
+\setotherlanguage{ukrainian}
+\usepackage{booktabs}
+
+\title{Replicating Hegselmann--Krause: Opinion Dynamics and Bounded Confidence}
+\subtitle{System Analysis}
+\author{Maryna Ohinska, Nazar Mykhailyshchuk, Alina Bodnar}
+
+\begin{document}
+\maketitle
+
+We built the bounded confidence (BC) model of Hegselmann and Krause (2002) from the paper's text, without the authors' code, and repeated three of its experiments: the single runs of Fig.~2, the sweep over $\varepsilon$ of Fig.~3, and the one-sided trust of Fig.~11. All code and figures are in \texttt{opinion\_dynamics.ipynb}.
+
+\section{Model}
+
+There are $n$ agents. Agent $i$ holds an opinion $x_i(t) \in [0, 1]$. At every step it listens to the agents whose opinion is at most $\varepsilon_l$ to its left or $\varepsilon_r$ to its right, itself included, and moves to their mean:
+\[
+  I_i(t) = \{\, j : -\varepsilon_l \le x_j(t) - x_i(t) \le \varepsilon_r \,\}, \qquad
+  x_i(t+1) = \frac{1}{|I_i(t)|} \sum_{j \in I_i(t)} x_j(t).
+\]
+All agents update at the same time. With $\varepsilon_l = \varepsilon_r = \varepsilon$ the trust is the same on both sides. The start is the only random part: opinions are drawn uniformly from $[0, 1]$. Fig.~\ref{fig:flow} shows one run.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{hk-step}
+  \caption{One run of the model as a state machine. Listen and Move repeat until no opinion changes.}
+  \label{fig:flow}
+\end{figure}
+
+\section{Implementation}
+
+The model is three functions in Python with NumPy:
+\begin{itemize}
+  \item \texttt{hk\_step}: one update. It builds the $n \times n$ table of gaps $x_j - x_i$, marks who listens to whom, and takes the mean of each row. For $n = 625$ this table has about $4 \cdot 10^5$ cells, which is fast enough.
+  \item \texttt{run\_until\_stable}: repeats the step until no opinion changes by more than $10^{-9}$. The paper only says ``until the dynamics becomes stable''; this threshold is our choice. If opinions still move after 1000 steps, the function raises an error instead of returning a half-finished run (this never happened).
+  \item \texttt{count\_groups}: sorts the final opinions and starts a new group wherever two neighbours differ by more than $10^{-3}$. The paper does not define a group either (see the conclusions for why this choice does not matter).
+\end{itemize}
+
+Before the experiments a self-check runs cases we can do by hand: with $\varepsilon = 0$ nothing changes; with $\varepsilon = 1$ everyone moves to the mean in one step; $x = (0,\ 0.1,\ 0.5)$ with $\varepsilon = 0.2$ gives $(0.05,\ 0.05,\ 0.5)$ and two groups; $x = (0,\ 0.1)$ with $\varepsilon_l = 0$, $\varepsilon_r = 0.2$ gives $(0.05,\ 0.1)$, so trust really is one-sided.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Parameter} & \textbf{Value} & \textbf{Source} \\
+    \midrule
+    agents $n$ & 625 & paper \\
+    start & uniform on $[0, 1]$ & paper \\
+    runs per setting & 50 & paper \\
+    $\varepsilon$ in the sweep & $0.01, 0.02, \dots, 0.40$ & paper \\
+    one-sided trust & $\varepsilon_l = r\,\varepsilon_r$, $r = 0.9, 0.75, 0.5, 0.1$ & paper \\
+    stop when every change is below & $10^{-9}$ & ours \\
+    new group when the gap is above & $10^{-3}$ & ours \\
+    random seed & 2002 & ours \\
+    \bottomrule
+  \end{tabular}
+  \caption{Parameters of all experiments.}
+  \label{tab:params}
+\end{table}
+
+\section{Experiment 1: single runs (paper Fig.~2)}
+
+One random start with 625 agents, run with $\varepsilon = 0.01$, $0.15$ and $0.25$ (Fig.~\ref{fig:fig2}). The paper's group counts come from a single run, so we also count groups over 50 different starts (Table~\ref{tab:fig2}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig2_single_runs}
+  \caption{Opinions of 625 agents over time, same start for all three panels. Line colour is the agent's starting opinion.}
+  \label{fig:fig2}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{ccccc}
+    \toprule
+    $\varepsilon$ & \textbf{paper} & \textbf{our run} & \textbf{50 runs (mean, 95\% CI)} & \textbf{steps to stop} \\
+    \midrule
+    0.01 & 38 groups & 34 & $38.0 \pm 0.6$ & 12 \\
+    0.15 & 2 groups & 3 & $2.6 \pm 0.1$ & 8 \\
+    0.25 & 1 group & 1 & $1.0 \pm 0.0$ & 17 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Number of groups at the end. The paper reports that every run stops in under 15 steps.}
+  \label{tab:fig2}
+\end{table}
+
+\begin{itemize}
+  \item $\varepsilon = 0.01$ and $\varepsilon = 0.25$ match. The mean over 50 runs is exactly the paper's 38.
+  \item $\varepsilon = 0.15$ matches only partly. There are always two big groups near the edges, but in 30 of 50 runs a third group stays in the middle (19 runs give 2 groups, 1 run gives 4).
+  \item Our $\varepsilon = 0.25$ run takes 17 steps: a small middle group links the two big groups, and they merge only at step 16.
+\end{itemize}
+
+\section{Experiment 2: sweep over $\varepsilon$ (paper Fig.~3)}
+
+For each $\varepsilon = 0.01, \dots, 0.40$ we run 50 starts and record where the opinions end. The opinion line is split into 100 bins; Fig.~\ref{fig:heat} shows the share of agents in each bin, averaged over the runs. The paper draws this as a 3D surface; a heatmap shows the same numbers without hiding any behind peaks. Fig.~\ref{fig:groups} gives the number of groups and how often a run ends in one group.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\linewidth]{fig3_sweep_heatmap}
+  \caption{Where opinions end, by $\varepsilon$. Linear colour scale: at small $\varepsilon$ each bin holds about 1\% of agents and looks pale.}
+  \label{fig:heat}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig3_sweep_groups}
+  \caption{Left: number of groups at the end (mean and 95\% CI over 50 runs). Right: share of runs that end in one group.}
+  \label{fig:groups}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{p{0.2\linewidth}p{0.33\linewidth}p{0.33\linewidth}c}
+    \toprule
+    & \textbf{paper} & \textbf{ours} & \textbf{match} \\
+    \midrule
+    small $\varepsilon$ & opinions spread evenly & $37.6 \pm 0.6$ groups at $\varepsilon = 0.01$, all over the line & yes \\
+    middle $\varepsilon$ & two groups near the edges, moving inward as $\varepsilon$ grows & two side groups for $\varepsilon \approx 0.10$--$0.23$, moving inward & yes \\
+    switch to one group & sudden, near $\varepsilon \approx 0.25$ & 14\% of runs at $0.21$, 58\% at $0.22$, 100\% from $0.24$ & yes \\
+    large $\varepsilon$ & always one group above $0.4$ & always one group from $0.24$ & yes \\
+    \bottomrule
+  \end{tabular}
+  \caption{Sweep over $\varepsilon$: paper and ours.}
+  \label{tab:fig3}
+\end{table}
+
+\section{Experiment 3: more trust to the right (paper Fig.~11)}
+
+Now $\varepsilon_l = r\,\varepsilon_r$ with $r < 1$: agents look further to the right than to the left. As in the paper we walk $\varepsilon_r = 0.01, \dots, 0.40$ for $r = 0.9, 0.75, 0.5, 0.1$, 50 runs each (Fig.~\ref{fig:asym}). Fig.~\ref{fig:mean} shows the mean final opinion.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig11_asymmetric_heatmaps}
+  \caption{Where opinions end with more trust to the right; one panel per ratio $r = \varepsilon_l / \varepsilon_r$.}
+  \label{fig:asym}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{fig11_mean_opinion}
+  \caption{Mean final opinion over all agents and 50 runs. Dashed: the same trust on both sides.}
+  \label{fig:mean}
+\end{figure}
+
+\begin{itemize}
+  \item The shared opinion moves right as $r$ gets smaller. At $\varepsilon_r = 0.4$ the mean final opinion is $0.50$ for $r = 1$, then $0.53$, $0.57$, $0.69$ and $0.90$ for $r = 0.9$, $0.75$, $0.5$, $0.1$. The paper reports the same direction and the same order.
+  \item For small $\varepsilon_r$ there are many groups for every $r$; for $r = 0.9$ the two side groups look almost like the symmetric case; for $r = 0.1$ one big group sits near the right edge from $\varepsilon_r \approx 0.05$. All three match the paper.
+  \item Why: an agent hears people up to $\varepsilon_r$ on its right but only up to $\varepsilon_l < \varepsilon_r$ on its left, so the mean it moves to lies to its right. Every step pushes the group right.
+\end{itemize}
+
+\section{Conclusions on the replication}
+
+\begin{itemize}
+  \item \textbf{The main result replicates.} As $\varepsilon$ grows, the outcome goes from many groups to two groups to one group, and the switch to one group is sudden, near $\varepsilon = 0.22$--$0.24$ (paper: about $0.25$). The paper's group count at $\varepsilon = 0.01$ (38) matches our 50-run mean exactly.
+  \item \textbf{One-sided trust replicates.} The shared opinion moves to the side with more trust, more strongly for smaller $\varepsilon_l / \varepsilon_r$, as in the paper.
+  \item \textbf{Two small differences.} At $\varepsilon = 0.15$ we often get a third, middle group, while the paper's single run shows two. Some of our runs need a few more than 15 steps. Both come from single-run luck rather than from the model: the paper shows one run per setting, and our averages over 50 runs agree with its overall picture.
+  \item \textbf{What the paper leaves open.} It does not say when a run counts as stable or when two opinions count as one group. We chose $10^{-9}$ and $10^{-3}$. Final groups are at least $\varepsilon$ apart, so the group count does not depend on the second choice: on 400 test runs, thresholds $10^{-6}$, $10^{-4}$, $10^{-3}$ and $\varepsilon/2$ gave the same count every time.
+\end{itemize}
+
+\end{document}

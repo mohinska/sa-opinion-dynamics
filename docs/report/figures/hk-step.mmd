@@ -1,0 +1,19 @@
+stateDiagram-v2
+  direction LR
+  Start: <b>Start</b><br/>random opinions in [0, 1]
+  Listen: <b>Listen</b><br/>to everyone within ε
+  Move: <b>Move</b><br/>to their mean
+  Stable: <b>Stable</b><br/>count groups
+  [*] --> Start
+  Start --> Listen
+  Listen --> Move: all agents at once
+  Move --> Listen: someone moved
+  Move --> Stable: nobody moved
+  Stable --> [*]
+
+  classDef start fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#222
+  classDef step  fill:#bbdefb,stroke:#1565c0,stroke-width:2px,color:#222
+  classDef stop  fill:#e1bee7,stroke:#6a1b9a,stroke-width:2px,color:#222
+  class Start start
+  class Listen, Move step
+  class Stable stop

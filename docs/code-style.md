@@ -28,4 +28,4 @@ Every figure must be readable at a glance, including on a projected slide.
 - Averages over runs show spread: a 95 % CI band or error bars, and the caption says over how many runs.
 - Prefer a 2D heatmap to a 3D surface (paper Fig. 3, Fig. 11): 3D hides values behind peaks.
 - Put the paper's figure and ours side by side in the report, with matching axes and ranges, so the comparison is direct.
-- Export: `fig.savefig("report/figures/<name>.png", dpi=200, bbox_inches="tight")`.
+- Export: `fig.savefig("docs/report/figures/<name>.png", dpi=200, bbox_inches="tight")`.
