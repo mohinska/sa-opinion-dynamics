@@ -4,7 +4,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GIFEncoder, applyPalette, quantize } from "gifenc";
-import katex from "katex";
 import { findGroups, mulberry32, runUntilStable, startOpinions } from "./hk.js";
 
 // Fictional parties spread over the opinion line; a view takes the colour of the nearest ones.
@@ -29,7 +28,11 @@ const START_S = 1.2; // seconds the Start state is shown
 const END_HOLD_S = 2.5; // seconds the Stable state is shown before playback stops
 const VISIBLE_CHANGE = 0.04; // a step that moves someone this far gets the full step length
 const GIF_FPS = 15;
-const INK = "#172033";
+const GIF_WIDTH = 1280;
+const GIF_HEIGHT = 720;
+const GIF_SCENE_WIDTH = 820; // left part of the GIF is the scene, the rest is the chart
+const SEED = 2002; // fixed, so the same settings always show the same crowd
+const INK = "#2d3142";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("scene");
@@ -67,7 +70,7 @@ function readSettings() {
     nAgents: Number($("n").value),
     profile: checked("profile"),
     strategy: checked("strategy"),
-    seed: Number($("seed").value) || 1,
+    seed: SEED,
   };
 }
 
@@ -143,15 +146,23 @@ function poseAt(run, t) {
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#dfe4eb");
+scene.background = new THREE.Color("#f5f5f5");
 const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.5, 300);
-camera.position.set(0, 31, 41);
+const VIEW_DIRECTION = new THREE.Vector3(0, 31, 41).normalize();
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0, 0, 1.8);
+
+/** Set the camera aspect and move it back just far enough to see the whole floor. */
+function fitCamera(aspect) {
+  const halfVertical = THREE.MathUtils.degToRad(camera.fov / 2);
+  const halfHorizontal = Math.atan(Math.tan(halfVertical) * aspect);
+  const distance = Math.max(22.5 / Math.tan(halfHorizontal), 12.5 / Math.tan(halfVertical));
+  camera.aspect = aspect;
+  camera.position.copy(controls.target).addScaledVector(VIEW_DIRECTION, distance);
+  camera.updateProjectionMatrix();
+}
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.47;
 controls.minDistance = 18;
@@ -160,9 +171,6 @@ controls.maxDistance = 110;
 scene.add(new THREE.HemisphereLight("#ffffff", "#9aa3b5", 1.6));
 const sun = new THREE.DirectionalLight("#ffffff", 1.8);
 sun.position.set(-14, 30, 18);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 16, bottom: -16, near: 1, far: 80 });
 scene.add(sun);
 
 /** Floor with party zones and an opinion ruler drawn into a texture. */
@@ -177,7 +185,7 @@ function makeFloor() {
   const toPx = (opinion) => (opinionToX(opinion) + widthWorld / 2) * pxPerUnit;
   const rulerY = board.height - 3.4 * pxPerUnit;
 
-  g.fillStyle = "#eef1f5";
+  g.fillStyle = "#ececec";
   g.fillRect(0, 0, board.width, board.height);
 
   for (const party of PARTIES) {
@@ -185,7 +193,7 @@ function makeFloor() {
     g.fillStyle = party.color + "26";
     g.fillRect(left, 0, toPx(party.opinion + 0.1) - left, rulerY);
     g.fillStyle = party.color;
-    g.font = `800 ${1.05 * pxPerUnit}px Archivo, sans-serif`;
+    g.font = `800 ${1.05 * pxPerUnit}px Geist, sans-serif`;
     g.textAlign = "center";
     g.fillText(party.name, toPx(party.opinion), rulerY + 2.6 * pxPerUnit);
   }
@@ -197,7 +205,7 @@ function makeFloor() {
   g.lineTo(toPx(1), rulerY);
   g.stroke();
   g.fillStyle = INK;
-  g.font = `500 ${0.8 * pxPerUnit}px Archivo, sans-serif`;
+  g.font = `500 ${0.8 * pxPerUnit}px Geist, sans-serif`;
 
   for (let tick = 0; tick <= 10; tick++) {
     const x = toPx(tick / 10);
@@ -220,7 +228,6 @@ function makeFloor() {
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.z = 1.2;
-  floor.receiveShadow = true;
 
   return floor;
 }
@@ -250,7 +257,6 @@ function buildPeople(nAgents) {
   heads = new THREE.InstancedMesh(headGeometry, personMaterial, nAgents);
 
   for (const mesh of [bodies, heads]) {
-    mesh.castShadow = true;
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(mesh);
   }
@@ -373,45 +379,75 @@ const chart = $("chart");
 const COLOR_BUCKETS = 48;
 const bucketColors = Array.from({ length: COLOR_BUCKETS }, (_, b) => `#${opinionColor(b / (COLOR_BUCKETS - 1)).getHexString()}`);
 
-function drawChart(run, pose) {
-  const ratio = window.devicePixelRatio || 1;
-  const width = chart.clientWidth;
-  const height = chart.clientHeight;
-  chart.width = width * ratio;
-  chart.height = height * ratio;
-  const g = chart.getContext("2d");
-  g.scale(ratio, ratio);
-  const pad = { left: 52, right: 12, top: 8, bottom: 34 };
-  const nSteps = Math.max(1, run.trajectory.length - 1);
-  const xOf = (step) => pad.left + (step / nSteps) * (width - pad.left - pad.right);
-  const yOf = (opinion) => height - pad.bottom - opinion * (height - pad.top - pad.bottom);
-  const shownStep = pose.state === "move" ? pose.step - 1 + pose.moveProgress : pose.step;
+/** How much of the run the chart shows: it grows only while people walk, never while they stand. */
+function chartProgress(pose) {
+  if (pose.state === "move") return pose.step - 1 + pose.moveProgress;
+  if (pose.state === "listen") return pose.step - 1;
 
-  // axes
-  g.strokeStyle = "#9aa3b5";
+  return pose.step;
+}
+
+/**
+ * Opinions over steps inside `box`. "horizontal" (page): steps run to the right.
+ * "vertical" (GIF): opinion runs to the right like the floor in the scene, steps run down.
+ */
+function drawOpinionChart(g, run, pose, box, { orientation, fontPx }) {
+  const isVertical = orientation === "vertical";
+  const pad = isVertical
+    ? { left: 3.6 * fontPx, right: 1.4 * fontPx, top: 4.6 * fontPx, bottom: 1.2 * fontPx }
+    : { left: 4.3 * fontPx, right: fontPx, top: 0.7 * fontPx, bottom: 2.8 * fontPx };
+  const left = box.x + pad.left;
+  const right = box.x + box.width - pad.right;
+  const top = box.y + pad.top;
+  const bottom = box.y + box.height - pad.bottom;
+  const nSteps = Math.max(1, run.trajectory.length - 1);
+  const point = (step, opinion) =>
+    isVertical
+      ? [left + opinion * (right - left), top + (step / nSteps) * (bottom - top)]
+      : [left + (step / nSteps) * (right - left), bottom - opinion * (bottom - top)];
+  const shownStep = chartProgress(pose);
+
+  // axes: the opinion axis and the step axis meet at (step 0, opinion 0)
+  g.strokeStyle = "#bfc0c0";
   g.lineWidth = 1;
   g.beginPath();
-  g.moveTo(pad.left, pad.top);
-  g.lineTo(pad.left, height - pad.bottom);
-  g.lineTo(width - pad.right, height - pad.bottom);
+  g.moveTo(...point(nSteps, 0));
+  g.lineTo(...point(0, 0));
+  g.lineTo(...point(0, 1));
   g.stroke();
-  g.fillStyle = "#5b6478";
-  g.font = "12px Archivo, sans-serif";
-  g.textAlign = "right";
-
-  for (const opinion of [0, 0.5, 1]) g.fillText(String(opinion), pad.left - 6, yOf(opinion) + 4);
-
-  g.textAlign = "center";
+  g.fillStyle = "#4f5d75";
+  g.font = `${fontPx}px "Geist Mono", monospace`;
   const tickEvery = [1, 2, 5, 10, 20, 50].find((every) => nSteps / every <= 10);
 
-  for (let step = 0; step <= nSteps; step += tickEvery) g.fillText(String(step), xOf(step), height - pad.bottom + 16);
+  for (const opinion of [0, 0.5, 1]) {
+    const [x, y] = point(0, opinion);
+    g.textAlign = isVertical ? "center" : "right";
+    g.fillText(String(opinion), isVertical ? x : x - 0.5 * fontPx, isVertical ? y - 0.6 * fontPx : y + 0.35 * fontPx);
+  }
 
-  g.fillText("step", (pad.left + width) / 2, height - 4);
-  g.save();
-  g.translate(14, (pad.top + height - pad.bottom) / 2);
-  g.rotate(-Math.PI / 2);
-  g.fillText("opinion", 0, 0);
-  g.restore();
+  for (let step = 0; step <= nSteps; step += tickEvery) {
+    const [x, y] = point(step, 0);
+    g.textAlign = isVertical ? "right" : "center";
+    g.fillText(String(step), isVertical ? x - 0.5 * fontPx : x, isVertical ? y + 0.35 * fontPx : y + 1.3 * fontPx);
+  }
+
+  g.textAlign = "center";
+
+  if (isVertical) {
+    g.fillText("opinion", (left + right) / 2, top - 1.9 * fontPx);
+    g.save();
+    g.translate(box.x + 1.1 * fontPx, (top + bottom) / 2);
+    g.rotate(-Math.PI / 2);
+    g.fillText("step", 0, 0);
+    g.restore();
+  } else {
+    g.fillText("step", (left + right) / 2, box.y + box.height - 0.3 * fontPx);
+    g.save();
+    g.translate(box.x + 1.1 * fontPx, (top + bottom) / 2);
+    g.rotate(-Math.PI / 2);
+    g.fillText("opinion", 0, 0);
+    g.restore();
+  }
 
   // lines, batched by colour so one stroke draws many segments
   const paths = Array.from({ length: COLOR_BUCKETS }, () => new Path2D());
@@ -425,12 +461,12 @@ function drawChart(run, pose) {
       const from = trajectory[s][i];
       const to = from + (trajectory[s + 1][i] - from) * share;
       const bucket = Math.round(to * (COLOR_BUCKETS - 1));
-      paths[bucket].moveTo(xOf(s), yOf(from));
-      paths[bucket].lineTo(xOf(s + share), yOf(to));
+      paths[bucket].moveTo(...point(s, from));
+      paths[bucket].lineTo(...point(s + share, to));
     }
   }
 
-  g.lineWidth = 1;
+  g.lineWidth = isVertical ? 1.3 : 1;
   g.globalAlpha = 0.75;
   paths.forEach((path, b) => {
     g.strokeStyle = bucketColors[b];
@@ -440,10 +476,21 @@ function drawChart(run, pose) {
   g.strokeStyle = INK;
   g.setLineDash([4, 4]);
   g.beginPath();
-  g.moveTo(xOf(shownStep), pad.top);
-  g.lineTo(xOf(shownStep), height - pad.bottom);
+  g.moveTo(...point(shownStep, 0));
+  g.lineTo(...point(shownStep, 1));
   g.stroke();
   g.setLineDash([]);
+}
+
+function drawChart(run, pose) {
+  const ratio = window.devicePixelRatio || 1;
+  const width = chart.clientWidth;
+  const height = chart.clientHeight;
+  chart.width = width * ratio;
+  chart.height = height * ratio;
+  const g = chart.getContext("2d");
+  g.scale(ratio, ratio);
+  drawOpinionChart(g, run, pose, { x: 0, y: 0, width, height }, { orientation: "horizontal", fontPx: 12 });
 }
 
 // ---------- text: states strip, caption, stats ----------
@@ -486,8 +533,6 @@ let time = 0;
 let isPlaying = true;
 let lastFrame = performance.now();
 
-const speed = () => Number(document.querySelector('input[name="speed"]:checked').value);
-
 function showFrame() {
   const pose = poseAt(run, time);
   const nHeard = applyPose(run, pose);
@@ -509,7 +554,7 @@ function loop(now) {
   controls.update();
 
   if (isPlaying) {
-    time = Math.min(run.totalS, time + dt * speed());
+    time = Math.min(run.totalS, time + dt);
 
     if (time >= run.totalS) setPlaying(false);
   }
@@ -532,8 +577,7 @@ function restart() {
 function resize() {
   const { clientWidth, clientHeight } = stageBox;
   renderer.setSize(clientWidth, clientHeight, false);
-  camera.aspect = clientWidth / clientHeight;
-  camera.updateProjectionMatrix();
+  fitCamera(clientWidth / clientHeight);
 }
 
 // ---------- GIF export ----------
@@ -549,25 +593,25 @@ function drawGifOverlay(g, pose, width) {
     `${settings.nAgents} people · ε = ${settings.eps.toFixed(2)}` +
     (settings.ratio === 1 ? "" : ` · left trust ${settings.ratio}ε`) +
     (pose.state === "stable" ? ` · ${groups} group${groups === 1 ? "" : "s"}` : "");
-  g.font = `700 ${26 * scale}px Archivo, sans-serif`;
-  const boxWidth = Math.max(g.measureText(title).width, (g.font = `400 ${17 * scale}px Archivo, sans-serif`, g.measureText(detail).width)) + 28 * scale;
-  g.fillStyle = "rgba(255,255,255,0.9)";
+  g.font = `600 ${26 * scale}px Geist, sans-serif`;
+  const boxWidth = Math.max(g.measureText(title).width, (g.font = `400 ${17 * scale}px Geist, sans-serif`, g.measureText(detail).width)) + 28 * scale;
+  g.fillStyle = "rgba(255,255,255,0.92)";
   g.beginPath();
   g.roundRect(16 * scale, 16 * scale, boxWidth, 66 * scale, 6 * scale);
   g.fill();
   g.fillStyle = INK;
-  g.font = `700 ${26 * scale}px Archivo, sans-serif`;
+  g.font = `600 ${26 * scale}px Geist, sans-serif`;
   g.fillText(title, 30 * scale, 46 * scale);
-  g.font = `400 ${17 * scale}px Archivo, sans-serif`;
-  g.fillStyle = "#3b4559";
+  g.font = `400 ${17 * scale}px Geist, sans-serif`;
+  g.fillStyle = "#4f5d75";
   g.fillText(detail, 30 * scale, 70 * scale);
 }
 
 async function exportGif() {
   const button = $("gif");
   const progress = $("gif-progress");
-  const width = Number(document.querySelector('input[name="gif-size"]:checked').value);
-  const height = Math.round((width * 9) / 16);
+  const width = GIF_WIDTH;
+  const height = GIF_HEIGHT;
   const savedTime = time;
   const savedRatio = renderer.getPixelRatio();
   setPlaying(false);
@@ -576,9 +620,9 @@ async function exportGif() {
   progress.hidden = false;
 
   renderer.setPixelRatio(1);
-  renderer.setSize(width, height, false);
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
+  renderer.setSize(GIF_SCENE_WIDTH, height, false);
+  fitCamera(GIF_SCENE_WIDTH / height);
+  const chartBox = { x: GIF_SCENE_WIDTH, y: 0, width: width - GIF_SCENE_WIDTH, height };
   const frame = document.createElement("canvas");
   frame.width = width;
   frame.height = height;
@@ -588,8 +632,16 @@ async function exportGif() {
     const pose = poseAt(run, t);
     applyPose(run, pose);
     renderer.render(scene, camera);
-    g.drawImage(renderer.domElement, 0, 0, width, height);
-    drawGifOverlay(g, pose, width);
+    g.drawImage(renderer.domElement, 0, 0, GIF_SCENE_WIDTH, height);
+    g.fillStyle = "#ffffff";
+    g.fillRect(chartBox.x, chartBox.y, chartBox.width, chartBox.height);
+    g.fillStyle = INK;
+    g.font = "400 26px \"Instrument Serif\", serif";
+    g.textAlign = "left";
+    g.fillText("Views over time", chartBox.x + 20, 34);
+    drawOpinionChart(g, run, pose, chartBox, { orientation: "vertical", fontPx: 15 });
+    g.textAlign = "left";
+    drawGifOverlay(g, pose, 960);
 
     return g.getImageData(0, 0, width, height).data;
   };
@@ -626,7 +678,7 @@ async function exportGif() {
     resize();
     time = savedTime;
     button.disabled = false;
-    button.textContent = "Download GIF";
+    button.textContent = "Download GIF (1280×720)";
     progress.hidden = true;
     progress.value = 0;
   }
@@ -661,11 +713,6 @@ for (const input of document.querySelectorAll('input[name="profile"], input[name
   input.addEventListener("change", restart);
 }
 
-$("seed").addEventListener("change", restart);
-$("reseed").addEventListener("click", () => {
-  $("seed").value = String(1 + Math.floor(Math.random() * 99999));
-  restart();
-});
 
 for (const button of document.querySelectorAll("[data-preset]")) {
   button.addEventListener("click", () => {
@@ -706,12 +753,6 @@ canvas.addEventListener("pointerup", (event) => {
 
   if (hit) focus = hit.instanceId;
 });
-
-katex.render(
-  String.raw`x_i(t+1) = \frac{1}{|I_i(t)|} \sum_{j \in I_i(t)} x_j(t), \quad I_i(t) = \{\, j : -\varepsilon_l \le x_j(t) - x_i(t) \le \varepsilon_r \,\}`,
-  $("formula"),
-  { displayMode: true, throwOnError: false },
-);
 
 new ResizeObserver(resize).observe(stageBox);
 showValues();

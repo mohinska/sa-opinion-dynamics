@@ -3,29 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>When does a group agree? · Hegselmann–Krause model</title>
+  <title>Opinion Dynamics: Voting</title>
   <meta name="description" content="Interactive 3D replication of the Hegselmann–Krause bounded confidence model: watch people change their views step by step.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='9' cy='10' r='5' fill='%23C62E4A'/%3E%3Ccircle cx='23' cy='10' r='5' fill='%233D4FA3'/%3E%3Cpath d='M2 30a7 9 0 0 1 14 0z' fill='%23C62E4A'/%3E%3Cpath d='M16 30a7 9 0 0 1 14 0z' fill='%233D4FA3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
     {
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-        "gifenc": "https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js",
-        "katex": "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs"
+        "gifenc": "https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js"
       }
     }
   </script>
 </head>
 <body>
   <header class="top">
-    <h1>When does a group agree?</h1>
-    <p class="lead">Each person listens only to people whose views are close to their own, then moves to their average. Watch a crowd split into camps or come together.</p>
+    <h1>Opinion Dynamics: Voting</h1>
   </header>
 
   <ol class="states" aria-label="Model states">
@@ -73,7 +70,7 @@
 
       <h2>Settings</h2>
       <label class="field">
-        <span>Trust ε <output id="eps-out"></output></span>
+        <span>Trust <i class="sym">ε</i> <output id="eps-out"></output></span>
         <input id="eps" type="range" min="0.01" max="0.4" step="0.01" value="0.15">
         <small>How far from your own view you still listen.</small>
       </label>
@@ -97,35 +94,11 @@
         <label><input type="radio" name="strategy" value="together" checked><span>Everyone at once</span></label>
         <label><input type="radio" name="strategy" value="one-by-one"><span>One by one</span></label>
       </fieldset>
-      <fieldset class="segmented">
-        <legend>Speed</legend>
-        <label><input type="radio" name="speed" value="0.5"><span>0.5×</span></label>
-        <label><input type="radio" name="speed" value="1" checked><span>1×</span></label>
-        <label><input type="radio" name="speed" value="2"><span>2×</span></label>
-      </fieldset>
-      <div class="seed-row">
-        <label class="field inline"><span>Seed</span><input id="seed" type="number" min="1" max="99999" value="2002"></label>
-        <button id="reseed">New seed</button>
-      </div>
-
       <h2>For slides</h2>
-      <div class="gif-row">
-        <fieldset class="segmented compact">
-          <legend>GIF size</legend>
-          <label><input type="radio" name="gif-size" value="960" checked><span>960×540</span></label>
-          <label><input type="radio" name="gif-size" value="1280"><span>1280×720</span></label>
-        </fieldset>
-        <button id="gif" class="primary">Download GIF</button>
-        <progress id="gif-progress" max="1" value="0" hidden></progress>
-      </div>
+      <button id="gif" class="primary wide">Download GIF (1280×720)</button>
+      <progress id="gif-progress" max="1" value="0" hidden></progress>
 
-      <details class="how">
-        <summary>How the model works</summary>
-        <p>Person <i>i</i> listens to everyone whose view is at most ε<sub>l</sub> to the left or ε<sub>r</sub> to the right of their own, then moves to their average:</p>
-        <div id="formula" class="formula"></div>
-        <p>Click a person to follow them: during Listen you see who they hear. Colours show which party a view is closest to. Rules and numbers match our notebook replication of Hegselmann &amp; Krause (2002).</p>
-        <p><a href="https://github.com/mohinska/sa-opinion-dynamics">Code and report on GitHub</a></p>
-      </details>
+      <p class="source">Hegselmann &amp; Krause (2002), <a href="https://www.jasss.org/5/3/2.html">JASSS 5(3), 2</a> · <a href="https://github.com/mohinska/sa-opinion-dynamics">code and report</a></p>
     </aside>
   </main>
 
