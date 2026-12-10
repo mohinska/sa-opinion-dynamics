@@ -55,7 +55,7 @@ Setup: 625 people, random starting opinions, 50 runs for each $\varepsilon$.
 
 ```text
 opinion_dynamics.ipynb  # HK model, replication experiments, all figures
-summary/                # paper summary, 2 pages (main.tex → main.pdf)
+docs/summary/           # paper summary, 2 pages (main.tex → main.pdf)
 paper/                  # original paper (PDF)
 docs/report/            # model report and replication conclusions (main.tex → main.pdf)
 docs/report/figures/    # figures from the notebook + Mermaid diagram source
@@ -72,7 +72,7 @@ hwstyle.cls             # LaTeX class shared by summary and report
 uv venv && uv pip install -r requirements.txt
 uv run jupyter lab opinion_dynamics.ipynb   # run all cells top to bottom (~3 min), writes the figures
 uv run ruff format --check . && uv run ruff check .
-cd summary && xelatex main.tex              # same for docs/report and docs/slides
+cd docs/summary && xelatex main.tex         # same for docs/report and docs/slides
 ```
 
 ## Sources
