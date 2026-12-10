@@ -6,9 +6,10 @@ Agent-based replication of the Hegselmann–Krause bounded confidence model (JAS
 
 ## Team
 
-| | Name | GitHub |
-|:-:|---|---|
-| <img src="https://github.com/mohinska.png?size=80" width="48" alt="mohinska"/> | Maryna Ohinska | [@mohinska](https://github.com/mohinska) |
+| <img src="https://github.com/mohinska.png?size=80" width="48" alt="mohinska"/> | <img src="https://github.com/partum55.png?size=80" width="48" alt="partum55"/> | <img src="https://github.com/alinabodnarpn.png?size=80" width="48" alt="alinabodnarpn"/> |
+|:-:|:-:|:-:|
+| Maryna Ohinska | Nazar Mykhailyshchuk | Alina Bodnar |
+| [@mohinska](https://github.com/mohinska) | [@partum55](https://github.com/partum55) | [@alinabodnarpn](https://github.com/alinabodnarpn) |
 
 ## The paper
 
