@@ -48,7 +48,7 @@ Setup: 625 people, random starting opinions, 50 runs for each $\varepsilon$.
 - Write the model ourselves from the paper's text.
 - Replicate Fig. 2, single runs ($\varepsilon = 0.01,\ 0.15,\ 0.25$).
 - Replicate Fig. 3: final opinions for $\varepsilon$ from 0.01 to 0.4.
-- If time allows: different trust to the left and right (Fig. 10–11).
+- Replicate Fig. 11: more trust to the right than to the left.
 - Compare with the paper: what matches, what doesn't, and why.
 
 ## Project structure
