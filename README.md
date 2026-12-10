@@ -59,7 +59,7 @@ summary/                # paper summary, 2 pages (main.tex → main.pdf)
 paper/                  # original paper (PDF)
 docs/report/            # model report and replication conclusions (main.tex → main.pdf)
 docs/report/figures/    # figures from the notebook + Mermaid diagram source
-docs/slides/            # 5-minute class presentation
+docs/slides/            # 5-minute class presentation (main.tex → main.pdf, talk notes)
 docs/code-style.md      # code and plot conventions for this repo
 docs/plan.md            # implementation plan, step by step
 docs/diagrams/          # diagram sources (HTML) → docs/img/ (PNG)
@@ -70,8 +70,9 @@ hwstyle.cls             # LaTeX class shared by summary and report
 
 ```bash
 uv venv && uv pip install -r requirements.txt
-uv run jupyter lab opinion_dynamics.ipynb   # run all cells top to bottom
+uv run jupyter lab opinion_dynamics.ipynb   # run all cells top to bottom (~3 min), writes the figures
 uv run ruff format --check . && uv run ruff check .
+cd summary && xelatex main.tex              # same for docs/report and docs/slides
 ```
 
 ## Sources

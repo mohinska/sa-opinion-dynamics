@@ -1,0 +1,146 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\usepackage{booktabs}
+\setsansfont{FiraSans}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,Scale=0.95]
+\usefonttheme{professionalfonts}
+\graphicspath{{../report/figures/}}
+
+\definecolor{navy}{HTML}{1B2A41}
+\definecolor{accent}{HTML}{E07A2E}
+\definecolor{muted}{HTML}{5A6580}
+\definecolor{paper}{HTML}{FFFFFF}
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\small$\blacksquare$}
+\setbeamertemplate{frametitle}{\vspace*{0.6em}\insertframetitle\par}
+\setbeamertemplate{footline}{\hfill\color{muted}\scriptsize\insertframenumber\,/\,\inserttotalframenumber\hspace*{1.2em}\vspace*{0.8em}}
+
+\newcommand{\bignum}[2]{{\color{accent}\fontsize{32}{36}\selectfont\bfseries #1}\par\vspace{0.3em}{\small #2}\par}
+
+\begin{document}
+
+% 1. Title
+{
+\setbeamercolor{background canvas}{bg=navy}
+\setbeamertemplate{footline}{}
+\begin{frame}
+  \vfill
+  {\color{white}\fontsize{30}{36}\selectfont\bfseries When does a group agree,\\and when does it split?\par}
+  \vspace{1.2em}
+  {\color{accent}\Large Replicating Hegselmann \& Krause (2002), JASSS 5(3)\par}
+  \vspace{2em}
+  {\color{white!75!navy}\normalsize Maryna Ohinska \quad Nazar Mykhailyshchuk \quad Alina Bodnar\\[0.3em] System Analysis, UCU\par}
+  \vfill
+\end{frame}
+}
+
+% 2. Model
+\begin{frame}{The model in one rule}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0.6em}
+        \item 625 people, each with an opinion $x_i \in [0, 1]$
+        \item You listen only to people within $\varepsilon$ of you
+        \item Each step everyone moves to the mean of those they listen to
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \[
+        x_i(t+1) = \frac{1}{|I_i|} \sum_{j \in I_i} x_j(t)
+      \]
+      \[
+        I_i = \{\, j : |x_j - x_i| \le \varepsilon \,\}
+      \]
+    \end{column}
+  \end{columns}
+  \vspace{1em}
+  \centering\includegraphics[width=\textwidth]{hk-step}\par
+  \vspace{0.6em}
+  {\small\color{muted} Only the start is random. Question: how does $\varepsilon$ change the end?}
+\end{frame}
+
+% 3. Fig. 2
+\begin{frame}{Same start, three levels of trust}
+  \centering\includegraphics[width=0.94\textwidth]{fig2_single_runs}\par
+  \vspace{0.5em}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    & $\varepsilon = 0.01$ & $\varepsilon = 0.15$ & $\varepsilon = 0.25$ \\
+    \midrule
+    paper, groups & 38 & 2 & 1 \\
+    ours, mean of 50 runs & $38.0$ & $2.6$ & $1.0$ \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% 4. Fig. 3
+\begin{frame}{Agreement switches on suddenly}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \includegraphics[width=\textwidth]{fig3_sweep_heatmap}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \bignum{0.24}{the $\varepsilon$ from which 100\% of our runs end in one group\\[0.2em] {\color{muted}paper: about $0.25$}}
+      \vspace{1.5em}
+      \begin{itemize}\setlength{\itemsep}{0.4em}
+        \item small $\varepsilon$: many groups
+        \item middle: two camps
+        \item large: one opinion
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 5. Fig. 11
+\begin{frame}{More trust to the right pulls everyone right}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\textwidth]{fig11_mean_opinion}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \bignum{0.50\,$\to$\,0.90}{mean final opinion when $\varepsilon_l = 0.1\,\varepsilon_r$\\(at $\varepsilon_r = 0.4$)}
+      \vspace{1.5em}
+      Your mean always lies to your right, so every step pushes the group right. Same as the paper.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 6. Conclusions
+{
+\setbeamercolor{background canvas}{bg=navy}
+\setbeamercolor{normal text}{fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{itemize/enumerate body}{fg=white}
+\begin{frame}[t]{Did we replicate it? Yes}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      {\color{accent}\large\bfseries Matches\par}\vspace{0.5em}
+      \begin{itemize}\setlength{\itemsep}{0.5em}
+        \item many groups $\to$ two camps $\to$ one opinion
+        \item 38 groups at $\varepsilon = 0.01$
+        \item sudden switch near $\varepsilon \approx 0.24$
+        \item one-sided trust shifts the result
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\color{accent}\large\bfseries Small differences\par}\vspace{0.5em}
+      \begin{itemize}\setlength{\itemsep}{0.5em}
+        \item $\varepsilon = 0.15$: a third middle group in 30 of 50 runs
+        \item some runs need 17 steps, not under 15
+        \item both from single-run luck: the paper shows one run
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+  {\large\color{white} Groups split without anyone being extreme:\\ it is enough to listen only to similar people.\par}
+  \vspace{0.5em}
+\end{frame}
+}
+
+\end{document}
