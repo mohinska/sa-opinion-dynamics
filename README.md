@@ -22,11 +22,11 @@ The paper asks: when does a group agree on one opinion, and when does it split?
 - **Trust.** A person listens only to people whose opinion is close to their own, within distance $\varepsilon$.
 - **Update.** Each step, everyone moves to the average opinion of the people they listen to (including themselves):
 
-  ```math
-  x_i(t+1) = \frac{1}{|I_i(t)|} \sum_{j \in I_i(t)} x_j(t), \qquad I_i(t) = \{\, j : |x_i(t) - x_j(t)| \le \varepsilon \,\}
-  ```
+$$
+x_i(t+1) = \frac{1}{\lvert I_i(t)\rvert} \sum_{j \in I_i(t)} x_j(t), \qquad I_i(t) = \lbrace j : \lvert x_i(t) - x_j(t)\rvert \le \varepsilon \rbrace
+$$
 
-  Here $I_i(t)$ is the set of people that $i$ listens to. Only the starting opinions are random; after that every step is fixed.
+Here $I_i(t)$ is the set of people that $i$ listens to. Only the starting opinions are random; after that every step is fixed.
 
 ![Hegselmann–Krause update rule](docs/img/hk-update.png)
 
