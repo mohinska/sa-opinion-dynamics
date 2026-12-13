@@ -22,9 +22,9 @@ The paper asks: when does a group agree on one opinion, and when does it split?
 - **Trust.** A person listens only to people whose opinion is close to their own, within distance $\varepsilon$.
 - **Update.** Each step, everyone moves to the average opinion of the people they listen to (including themselves):
 
-  $$
+  ```math
   x_i(t+1) = \frac{1}{|I_i(t)|} \sum_{j \in I_i(t)} x_j(t), \qquad I_i(t) = \{\, j : |x_i(t) - x_j(t)| \le \varepsilon \,\}
-  $$
+  ```
 
   Here $I_i(t)$ is the set of people that $i$ listens to. Only the starting opinions are random; after that every step is fixed.
 
@@ -36,7 +36,7 @@ Setup: 625 people, random starting opinions, 50 runs for each $\varepsilon$.
 
 - $\varepsilon = 0.01$: 38 separate opinions remain.
 - $\varepsilon = 0.15$: two groups.
-- $\varepsilon = 0.25$: everyone agrees. For $\varepsilon > 0.4$ this always happens.
+- $\varepsilon = 0.25$: everyone agrees. For $\varepsilon \gt 0.4$ this always happens.
 - The split starts at the edges: people with extreme opinions only see neighbours on one side, so they move to the centre first and pull others into two groups.
 - If people trust one side more ($\varepsilon_l \neq \varepsilon_r$, left and right distance), the final opinion shifts to that side.
 
@@ -53,7 +53,7 @@ Runs from the demo, 200 people. Left: the crowd on the opinion line; right: each
 | $\varepsilon = 0.05$: 8 groups | $\varepsilon = 0.15$: 2 groups |
 |:-:|:-:|
 | ![HK run with epsilon 0.05: 8 groups](docs/img/hk-eps0.05-n200-together.gif) | ![HK run with epsilon 0.15: 2 groups](docs/img/hk-eps0.15-n200-together.gif) |
-| $\varepsilon = 0.32$: **1 group** | $\varepsilon = 0.25$, left trust $\varepsilon_l = 0.3\,\varepsilon$: 2 groups, shifted right |
+| $\varepsilon = 0.32$: **1 group** | $\varepsilon = 0.25$, left trust $\varepsilon_l = 0.3\varepsilon$: 2 groups, shifted right |
 | ![HK run with epsilon 0.32: one group](docs/img/hk-eps0.32-n200-together.gif) | ![HK run with epsilon 0.25 and less trust to the left: 2 groups](docs/img/hk-eps0.25-n200-together.gif) |
 
 - Write the model ourselves from the paper's text.
