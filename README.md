@@ -28,7 +28,10 @@ $$
 
 Here $I_i(t)$ is the set of people that $i$ listens to. Only the starting opinions are random; after that every step is fixed.
 
-![Hegselmann–Krause update rule](docs/img/hk-update.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hk-update-dark.svg">
+  <img src="docs/img/hk-update-light.svg" alt="Hegselmann–Krause update rule, animated: agent i hears everyone inside its confidence window and moves to their mean; shown for narrow, wider, wide and one-sided trust" width="100%">
+</picture>
 
 ### Main results
 
