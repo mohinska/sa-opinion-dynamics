@@ -78,10 +78,11 @@
   \small
   \begin{tabular}{lccc}
     \toprule
-    & $\varepsilon = 0.01$ & $\varepsilon = 0.15$ & $\varepsilon = 0.25$ \\
+    & $\varepsilon$ = 0.01 & $\varepsilon$ = 0.15 & $\varepsilon$ = 0.25 \\
     \midrule
+    outcome & fragmentation & polarisation & consensus \\
     paper, groups & 38 & 2 & 1 \\
-    ours, mean of 50 runs & $38.0$ & $2.6$ & $1.0$ \\
+    ours, mean of 50 runs & 38.0 & 2.6 & 1.0 \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -96,9 +97,9 @@
       \bignum{0.24}{the $\varepsilon$ from which 100\% of our runs end in one group\\[0.2em] {\color{muted}paper: about $0.25$}}
       \vspace{1.5em}
       \begin{itemize}\setlength{\itemsep}{0.4em}
-        \item small $\varepsilon$: many groups
-        \item middle: two camps
-        \item large: one opinion
+        \item \textbf{fragmentation} (many small groups): $\varepsilon < 0.10$
+        \item \textbf{polarisation} (two camps): $\varepsilon \approx 0.10$--$0.23$
+        \item \textbf{consensus} (one opinion): $\varepsilon \ge 0.24$
       \end{itemize}
     \end{column}
   \end{columns}
@@ -106,14 +107,16 @@
 
 % 5. Fig. 11
 \begin{frame}{More trust to the right pulls everyone right}
-  \begin{columns}[c]
-    \begin{column}{0.56\textwidth}
-      \includegraphics[width=\textwidth]{fig11_mean_opinion}
+  \includegraphics[width=0.86\textwidth]{fig11_asymmetric_heatmaps}\par
+  \vspace{0.3em}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.34\textwidth}
+      \includegraphics[height=3.2cm]{fig11_mean_opinion}
     \end{column}
-    \begin{column}{0.41\textwidth}
-      \bignum{0.50\,$\to$\,0.90}{mean final opinion when $\varepsilon_l = 0.1\,\varepsilon_r$\\(at $\varepsilon_r = 0.4$)}
-      \vspace{1.5em}
-      Your mean always lies to your right, so every step pushes the group right. Same as the paper.
+    \begin{column}{0.5\textwidth}
+      \bignum{0.50\,$\to$\,0.90}{mean final opinion when $\varepsilon_l = 0.1\,\varepsilon_r$ (at $\varepsilon_r = 0.4$)}
+      \vspace{0.4em}
+      {\small Your mean always lies to your right, so every step pushes the group right. Same as the paper.\par}
     \end{column}
   \end{columns}
 \end{frame}
@@ -126,16 +129,16 @@
 \setbeamercolor{itemize/enumerate body}{fg=white}
 \begin{frame}[t]{Did we replicate it? Yes}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.54\textwidth}
       {\color{accent}\large\bfseries Matches\par}\vspace{0.5em}
       \begin{itemize}\setlength{\itemsep}{0.5em}
-        \item many groups $\to$ two camps $\to$ one opinion
-        \item 38 groups at $\varepsilon = 0.01$
-        \item sudden switch near $\varepsilon \approx 0.24$
-        \item one-sided trust shifts the result
+        \item fragmentation: 38 groups at $\varepsilon = 0.01$
+        \item polarisation: two camps for $\varepsilon \approx 0.10$--$0.23$
+        \item consensus: sudden, all runs from $\varepsilon = 0.24$ (paper $0.25$)
+        \item one-sided trust: consensus moves $0.50 \to 0.90$
       \end{itemize}
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.42\textwidth}
       {\color{accent}\large\bfseries Small differences\par}\vspace{0.5em}
       \begin{itemize}\setlength{\itemsep}{0.5em}
         \item $\varepsilon = 0.15$: a third middle group in 30 of 50 runs
